@@ -2673,6 +2673,12 @@ function toggleWOStatus(id) {
     wo.status = 'open'; // reopening leaves the date as it is
   } else {
     wo.status = 'completed';
+    // Stop any clocks still running on this work order, the same way the
+    // Stop button does. Entries that were already stopped are left alone.
+    const n = nowStamp();
+    (wo.sessions || []).forEach(s => {
+      if (s && s.start && !s.end) { s.end = n.time; s.endDate = n.date; }
+    });
     const last = woLastEntryDate(wo);
     if (last) wo.date = last;
   }
