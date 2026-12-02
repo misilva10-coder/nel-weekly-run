@@ -2918,7 +2918,6 @@ function woCardHTML(wo, ownerMode) {
     <div class="job-actions">
       <button class="btn btn-gray btn-sm" onclick="openWOModal('${wo.id}')">Edit</button>
       <button class="btn ${wo.status === 'completed' ? 'btn-orange' : 'btn-green'} btn-sm" onclick="toggleWOStatus('${wo.id}')">${wo.status === 'completed' ? '↺ Reopen' : '✓ Mark Complete'}</button>
-      ${ownerMode ? `<button class="btn ${hidden ? 'btn-green' : 'btn-orange'} btn-sm" onclick="toggleWOActive('${wo.id}')">${hidden ? '👁 Make Visible to Crews' : '🙈 Hide from Crews'}</button>` : ''}
       ${ownerMode ? `<button class="btn btn-red btn-sm" style="margin-left:auto;" onclick="deleteWorkOrder('${wo.id}')">✕ Delete</button>` : ''}
     </div>`;
 
@@ -2929,7 +2928,10 @@ function woCardHTML(wo, ownerMode) {
         ${wo.propertyAddress ? `<div class="job-addr">${esc(wo.propertyAddress)}</div>` : ''}
         <div style="font-size:.85rem;color:var(--gray);margin-top:4px;">📅 ${wo.date ? shortDate(wo.date) : 'No date yet'}</div>
         <div style="font-size:1.15rem;font-weight:600;margin-top:6px;white-space:pre-wrap;line-height:1.4;">${esc(wo.description)}</div>
-        ${ownerMode ? `<button class="btn btn-gray btn-sm" style="margin-top:8px;" onclick="toggleOwnerWOCollapse('${wo.id}')">${collapsed ? '▼ Show Details' : '▲ Hide Details'}</button>` : ''}
+        ${ownerMode ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+          <button class="btn btn-gray btn-sm" onclick="toggleOwnerWOCollapse('${wo.id}')">${collapsed ? '▼ Show Details' : '▲ Hide Details'}</button>
+          <button class="btn ${hidden ? 'btn-green' : 'btn-orange'} btn-sm" onclick="toggleWOActive('${wo.id}')">${hidden ? '👁 Make Visible to Crews' : '🙈 Hide from Crews'}</button>
+        </div>` : ''}
       </div>
     </div>
     ${collapsed ? '' : belowDetailsHTML}
