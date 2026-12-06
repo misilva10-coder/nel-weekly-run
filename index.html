@@ -548,6 +548,12 @@
         <button class="btn btn-sm btn-gray" id="jobcosts-inv-yes" onclick="setJobCostInvoicedFilter('invoiced')">Invoiced</button>
         <button class="btn btn-sm btn-gray" id="jobcosts-inv-no" onclick="setJobCostInvoicedFilter('notinvoiced')">Not Invoiced</button>
       </div>
+      <div style="font-size:.8rem;color:var(--gray);margin:10px 0 4px;">Date range <span style="font-size:.74rem;">(leave blank to show all)</span></div>
+      <div class="form-row" style="align-items:center;gap:6px;">
+        <label style="font-size:.82rem;">From <input type="date" id="jobcosts-from" style="max-width:160px;" onchange="renderJobCosts()"></label>
+        <label style="font-size:.82rem;">To <input type="date" id="jobcosts-to" style="max-width:160px;" onchange="renderJobCosts()"></label>
+        <button class="btn btn-sm btn-gray" onclick="clearJobCostDates()">Clear</button>
+      </div>
     </div>
     <div id="jobcosts-content"></div>
   </div>
@@ -3129,6 +3135,16 @@ function toggleWOInvoiced(id) {
   saveDB(); renderJobCosts();
 }
 
+function clearJobCostDates() {
+  document.getElementById('jobcosts-from').value = '';
+  document.getElementById('jobcosts-to').value = '';
+  renderJobCosts();
+}
+
+// Date used by the Job Costs date range: the work order's own date, or, when
+// that's still blank (open jobs), the latest day time was logged on it.
+function woJobCostDate(wo) { return wo.date || woLastEntryDate(wo); }
+
 function toggleJobCostDetails(id) {
   if (jobCostExpanded.has(id)) jobCostExpanded.delete(id);
   else jobCostExpanded.add(id);
@@ -3198,6 +3214,19 @@ function renderJobCosts() {
   else if (jobCostFilter === 'completed') list = list.filter(w => w.status === 'completed');
   if (jobCostInvoicedFilter === 'invoiced') list = list.filter(w => w.invoiced);
   else if (jobCostInvoicedFilter === 'notinvoiced') list = list.filter(w => !w.invoiced);
+  // Date range: both blank shows everything. With a range set, work orders
+  // with no date at all are left out since we can't place them.
+  const fromEl = document.getElementById('jobcosts-from');
+  const toEl = document.getElementById('jobcosts-to');
+  let from = fromEl ? fromEl.value : '', to = toEl ? toEl.value : '';
+  if (from && to && from > to) [from, to] = [to, from];
+  if (from || to) {
+    list = list.filter(w => {
+      const d = woJobCostDate(w);
+      if (!d) return false;
+      return (!from || d >= from) && (!to || d <= to);
+    });
+  }
   list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
   if (!list.length) {
@@ -3241,7 +3270,7 @@ function renderJobCosts() {
     </tr>` : '';
     return `<tr>
       <td><strong>${esc(wo.propertyName)}</strong><br><span style="font-size:.78rem;color:var(--gray);">${esc(wo.description)}</span></td>
-      <td style="text-align:center;">${shortDate(wo.date)}</td>
+      <td style="text-align:center;">${wo.date ? shortDate(wo.date) : (woLastEntryDate(wo) ? `<span style="color:var(--gray);" title="No date set yet; showing the last day time was logged">${shortDate(woLastEntryDate(wo))}*</span>` : '—')}</td>
       <td style="text-align:center;font-size:.85rem;">${laborHrs.toFixed(2)} hrs<br><strong>${fmtMoney(laborCost)}</strong><br>
         <button class="btn btn-gray btn-sm" style="margin-top:4px;padding:3px 8px;font-size:.72rem;min-height:0;min-width:0;" onclick="toggleJobCostDetails('${wo.id}')">${expanded ? '▲ Hide' : '▼ Details'}</button>
       </td>
@@ -3255,6 +3284,7 @@ function renderJobCosts() {
   }).join('');
 
   el.innerHTML = `<div class="card" style="overflow-x:auto;">
+    <div style="font-size:.8rem;color:var(--gray);margin-bottom:6px;">Showing ${list.length} work order${list.length === 1 ? '' : 's'}${from ? ` from ${shortDate(from)}` : ''}${to ? ` through ${shortDate(to)}` : ''}</div>
     <table class="summary-table">
       <thead><tr><th>Work Order</th><th>Date</th><th>Labor</th><th>Material Cost</th><th>Material Charge</th><th>Total</th><th>Invoiced</th></tr></thead>
       <tbody>${rows}</tbody>
