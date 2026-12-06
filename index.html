@@ -3068,7 +3068,10 @@ let jobCostExpanded = new Set();
 let jobCostMaterialExpanded = new Set();
 
 function fmtMoney(n) {
-  return '$' + (n || 0).toFixed(2);
+  // Display only: adds thousands separators, e.g. 1250 -> $1,250.00
+  const v = Number(n) || 0;
+  const s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (v < 0 ? '-$' : '$') + s;
 }
 
 // Total person-hours for a work order: each session's duration × however
