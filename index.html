@@ -277,7 +277,7 @@
     </div>
     <div style="margin-bottom:6px;font-size:.88rem;color:var(--gray);">What is the work?</div>
     <div class="form-row"><textarea id="wom-desc" rows="3" placeholder="e.g. Trim hedges, remove fallen tree, mulch install — drag the corner to expand for more detail"></textarea></div>
-    <div style="margin-bottom:6px;font-size:.88rem;color:var(--gray);">Date (optional — filled in from the last time entry when completed)</div>
+    <div style="margin-bottom:6px;font-size:.88rem;color:var(--gray);">Date (optional — filled in when completed: last time entry, or the completion day if no time was entered)</div>
     <div class="form-row"><input type="date" id="wom-date" style="max-width:170px;"></div>
     <div style="margin:10px 0 6px;font-size:.88rem;color:var(--gray);">Materials used</div>
     <div id="wom-materials" style="margin-bottom:6px;"></div>
@@ -2679,8 +2679,11 @@ function toggleWOStatus(id) {
     (wo.sessions || []).forEach(s => {
       if (s && s.start && !s.end) { s.end = n.time; s.endDate = n.date; }
     });
+    // Date = the last time entry. With no time entered, keep a date that was
+    // already set, otherwise use today so a completed job always has a date.
     const last = woLastEntryDate(wo);
     if (last) wo.date = last;
+    else if (!wo.date) wo.date = n.date;
   }
   saveDB(); renderAllWOViews();
 }
