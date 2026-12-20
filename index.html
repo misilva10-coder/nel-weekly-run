@@ -408,7 +408,6 @@
     <div class="tab" onclick="ownerTab('workorders',this)">Work Orders</div>
     <div class="tab" onclick="ownerTab('summary',this)">Grass Summary</div>
     <div class="tab" onclick="ownerTab('snowsummary',this)">Snow Summary</div>
-    <div class="tab" onclick="ownerTab('jobcosts',this)">Job Costs</div>
     <div class="tab" onclick="ownerTab('settings',this)">Settings</div>
   </div>
 
@@ -475,6 +474,7 @@
   <div id="owner-workorders" style="display:none;">
     <div class="card">
       <h2>Work Orders</h2>
+      <p style="font-size:.82rem;color:var(--gray);margin-bottom:12px;">Labor rate: <strong id="jobcosts-rate-display">$0.00/hr</strong> &nbsp;·&nbsp; Material markup: <strong id="jobcosts-markup-display">0%</strong> — edit in Settings.</p>
       <div style="font-size:.8rem;color:var(--gray);margin-bottom:4px;">Status</div>
       <div class="form-row" style="margin-bottom:10px;">
         <button class="btn btn-sm btn-gray" id="owner-wo-filter-open" onclick="setOwnerWOFilter('open')">Open</button>
@@ -490,12 +490,31 @@
         </div>
         <button class="btn btn-green" onclick="openWOModal()">+ New Work Order</button>
       </div>
+      <div style="font-size:.8rem;color:var(--gray);margin-bottom:4px;margin-top:10px;">Invoiced</div>
+      <div class="form-row" style="margin-bottom:0;">
+        <button class="btn btn-sm btn-green" id="jobcosts-inv-all" onclick="setJobCostInvoicedFilter('all')">All</button>
+        <button class="btn btn-sm btn-gray" id="jobcosts-inv-yes" onclick="setJobCostInvoicedFilter('invoiced')">Invoiced</button>
+        <button class="btn btn-sm btn-gray" id="jobcosts-inv-no" onclick="setJobCostInvoicedFilter('notinvoiced')">Not Invoiced</button>
+      </div>
+      <div style="font-size:.8rem;color:var(--gray);margin:10px 0 4px;">Date range <span style="font-size:.74rem;">(leave blank to show all)</span></div>
+      <div class="form-row" style="align-items:center;gap:6px;margin-bottom:0;">
+        <label style="font-size:.82rem;">From <input type="date" id="jobcosts-from" style="max-width:160px;" onchange="renderOwnerWorkOrderList()"></label>
+        <label style="font-size:.82rem;">To <input type="date" id="jobcosts-to" style="max-width:160px;" onchange="renderOwnerWorkOrderList()"></label>
+        <button class="btn btn-sm btn-gray" onclick="clearJobCostDates()">Clear</button>
+      </div>
+      <div style="font-size:.8rem;color:var(--gray);margin:10px 0 4px;">Sort by</div>
+      <div class="form-row" style="margin-bottom:0;">
+        <button class="btn btn-sm btn-green" id="owner-wo-sort-newest" onclick="setOwnerWOSort('newest')">Newest Added</button>
+        <button class="btn btn-sm btn-gray" id="owner-wo-sort-name" onclick="setOwnerWOSort('name')">Customer Name</button>
+        <button class="btn btn-sm btn-gray" id="owner-wo-sort-date" onclick="setOwnerWOSort('date')">Completion Date</button>
+      </div>
       <div style="font-size:.8rem;color:var(--gray);margin-bottom:4px;margin-top:10px;">Search</div>
       <div class="form-row" style="margin-bottom:0;">
         <input type="text" id="owner-wo-search" placeholder="Search by property name or address…" oninput="setOwnerWOSearch(this.value)" style="flex:1;">
         <button class="btn btn-sm btn-gray" id="owner-wo-search-clear" onclick="clearOwnerWOSearch()" style="display:none;">✕ Clear</button>
       </div>
     </div>
+    <div id="owner-wo-totals"></div>
     <div id="owner-wo-list"></div>
   </div>
 
@@ -531,34 +550,6 @@
     <div id="snow-summary-content"></div>
   </div>
 
-  <!-- JOB COSTS TAB (owner-only financial view) -->
-  <div id="owner-jobcosts" style="display:none;">
-    <div class="card">
-      <h2>Work Order Job Costs</h2>
-      <p style="font-size:.82rem;color:var(--gray);margin-bottom:12px;">Labor rate: <strong id="jobcosts-rate-display">$0.00/hr</strong> &nbsp;·&nbsp; Material markup: <strong id="jobcosts-markup-display">0%</strong> — edit in Settings.</p>
-      <div style="font-size:.8rem;color:var(--gray);margin-bottom:4px;">Status</div>
-      <div class="form-row" style="margin-bottom:10px;">
-        <button class="btn btn-sm btn-green" id="jobcosts-filter-open" onclick="setJobCostFilter('open')">Open</button>
-        <button class="btn btn-sm btn-gray" id="jobcosts-filter-completed" onclick="setJobCostFilter('completed')">Completed</button>
-        <button class="btn btn-sm btn-gray" id="jobcosts-filter-all" onclick="setJobCostFilter('all')">All</button>
-      </div>
-      <div style="font-size:.8rem;color:var(--gray);margin-bottom:4px;">Invoiced</div>
-      <div class="form-row">
-        <button class="btn btn-sm btn-green" id="jobcosts-inv-all" onclick="setJobCostInvoicedFilter('all')">All</button>
-        <button class="btn btn-sm btn-gray" id="jobcosts-inv-yes" onclick="setJobCostInvoicedFilter('invoiced')">Invoiced</button>
-        <button class="btn btn-sm btn-gray" id="jobcosts-inv-no" onclick="setJobCostInvoicedFilter('notinvoiced')">Not Invoiced</button>
-      </div>
-      <div style="font-size:.8rem;color:var(--gray);margin:10px 0 4px;">Date range <span style="font-size:.74rem;">(leave blank to show all)</span></div>
-      <div class="form-row" style="align-items:center;gap:6px;">
-        <label style="font-size:.82rem;">From <input type="date" id="jobcosts-from" style="max-width:160px;" onchange="renderJobCosts()"></label>
-        <label style="font-size:.82rem;">To <input type="date" id="jobcosts-to" style="max-width:160px;" onchange="renderJobCosts()"></label>
-        <button class="btn btn-sm btn-gray" onclick="clearJobCostDates()">Clear</button>
-      </div>
-    </div>
-    <div id="jobcosts-content"></div>
-  </div>
-
-  <!-- SETTINGS TAB -->
   <div id="owner-settings" style="display:none;">
     <div class="card">
       <h2>Settings</h2>
@@ -592,7 +583,7 @@
             <input type="number" id="material-markup-input" min="0" step="0.1" style="max-width:150px;" onchange="saveMaterialMarkup()">
           </div>
         </div>
-        <p style="font-size:.78rem;color:var(--gray);margin-top:4px;">Labor rate calculates labor cost on the Job Costs tab. Material markup is applied to each material's wholesale cost (Materials tab) to get the charge billed on work orders. Neither is shown on the Grass, Snow, or Work Orders pages.</p>
+        <p style="font-size:.78rem;color:var(--gray);margin-top:4px;">Labor rate calculates labor cost on the Owner Work Orders tab. Material markup is applied to each material's wholesale cost (Materials tab) to get the charge billed on work orders. Neither is shown on the Grass, Snow, or Work Orders pages.</p>
       </div>
       <hr style="margin:16px 0;border:none;border-top:1px solid var(--border);">
       <div style="margin-bottom:14px;">
@@ -983,7 +974,7 @@ function closePinOverlay() {
 }
 
 function ownerTab(tab, el) {
-  ['props','snowprops','crews','employees','materials','workorders','summary','snowsummary','jobcosts','settings'].forEach(t => document.getElementById('owner-' + t).style.display = 'none');
+  ['props','snowprops','crews','employees','materials','workorders','summary','snowsummary','settings'].forEach(t => document.getElementById('owner-' + t).style.display = 'none');
   document.getElementById('owner-' + tab).style.display = 'block';
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
@@ -992,7 +983,6 @@ function ownerTab(tab, el) {
   if (tab === 'workorders') renderOwnerWorkOrderList();
   if (tab === 'summary') renderSummary();
   if (tab === 'snowsummary') renderSnowSummary();
-  if (tab === 'jobcosts') renderJobCosts();
   if (tab === 'settings') renderSettings();
 }
 
@@ -2537,7 +2527,7 @@ function woSessionRemove(woId, idx) {
 
 // Materials used on the work order being edited — name + quantity only.
 // No price is ever shown here; this modal is reachable from the field-facing
-// Work Orders page, so cost figures stay confined to the Owner > Job Costs tab.
+// Work Orders page, so cost figures stay confined to the Owner > Work Orders tab.
 let womMaterials = [];
 
 function materialOptionsHTML(selectedId) {
@@ -2943,6 +2933,7 @@ function woCardHTML(wo, ownerMode) {
         </div>` : ''}
       </div>
     </div>
+    ${ownerMode ? woCostStripHTML(wo) : ''}
     ${collapsed ? '' : belowDetailsHTML}
   </div>`;
 }
@@ -2974,12 +2965,73 @@ function renderOwnerWorkOrderList() {
   else if (ownerWOActiveFilter === 'inactive') list = list.filter(w => w.active === false);
   const q = ownerWOSearch.trim().toLowerCase();
   if (q) list = list.filter(w => (w.propertyName || '').toLowerCase().includes(q) || (w.propertyAddress || '').toLowerCase().includes(q));
-  list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (jobCostInvoicedFilter === 'invoiced') list = list.filter(w => w.invoiced);
+  else if (jobCostInvoicedFilter === 'notinvoiced') list = list.filter(w => !w.invoiced);
+  // Date range: both blank shows everything. With a range set, work orders
+  // with no date at all are left out since we can't place them.
+  const fromEl = document.getElementById('jobcosts-from');
+  const toEl = document.getElementById('jobcosts-to');
+  let from = fromEl ? fromEl.value : '', to = toEl ? toEl.value : '';
+  if (from && to && from > to) [from, to] = [to, from];
+  if (from || to) {
+    list = list.filter(w => {
+      const d = woJobCostDate(w);
+      if (!d) return false;
+      return (!from || d >= from) && (!to || d <= to);
+    });
+  }
+  list.sort(ownerWOCompare);
+  renderOwnerWOTotals(list, from, to);
   if (!list.length) {
     el.innerHTML = `<div class="card" style="color:var(--gray);text-align:center;padding:30px;">No work orders match this filter.</div>`;
     return;
   }
   el.innerHTML = list.map(wo => woCardHTML(wo, true)).join('');
+}
+
+// Sorting for the owner Work Orders tab. Tapping the active sort button again
+// flips its direction. Customer name is the property name; completion date is
+// the work order's date (set when it's marked complete). Work orders with no
+// date yet always go to the bottom of a date sort.
+let ownerWOSort = 'newest';
+let ownerWOSortDir = { newest: -1, name: 1, date: -1 };
+const OWNER_WO_SORT_LABELS = { newest: 'Newest Added', name: 'Customer Name', date: 'Completion Date' };
+
+function setOwnerWOSort(key) {
+  if (ownerWOSort === key) ownerWOSortDir[key] = -ownerWOSortDir[key];
+  ownerWOSort = key;
+  Object.keys(OWNER_WO_SORT_LABELS).forEach(k => {
+    const btn = document.getElementById('owner-wo-sort-' + k);
+    if (!btn) return;
+    btn.className = 'btn btn-sm ' + (k === key ? 'btn-green' : 'btn-gray');
+    let arrow = '';
+    if (k === key && k === 'name') arrow = ownerWOSortDir.name === 1 ? ' (A–Z)' : ' (Z–A)';
+    if (k === key && k === 'date') arrow = ownerWOSortDir.date === -1 ? ' (Newest)' : ' (Oldest)';
+    if (k === key && k === 'newest') arrow = ownerWOSortDir.newest === -1 ? '' : ' (Oldest First)';
+    btn.textContent = OWNER_WO_SORT_LABELS[k] + arrow;
+  });
+  renderOwnerWorkOrderList();
+}
+
+function ownerWOCompare(a, b) {
+  const byCreated = ((a.createdAt || 0) - (b.createdAt || 0));
+  const byName = (a.propertyName || '').localeCompare(b.propertyName || '', undefined, { sensitivity: 'base', numeric: true });
+  const da = a.date || '', dbb = b.date || '';
+  const byDate = da === dbb ? 0 : (!da ? 1 : (!dbb ? -1 : (da < dbb ? -1 : 1)));
+  if (ownerWOSort === 'name') {
+    const dir = ownerWOSortDir.name;
+    if (byName) return byName * dir;
+    // Same customer: most recent completion first, undated last.
+    if (byDate) return (!da || !dbb) ? byDate : -byDate;
+    return -byCreated;
+  }
+  if (ownerWOSort === 'date') {
+    const dir = ownerWOSortDir.date;
+    if (byDate) return (!da || !dbb) ? byDate : byDate * dir;
+    if (byName) return byName;
+    return -byCreated;
+  }
+  return byCreated * ownerWOSortDir.newest;
 }
 
 // ══════════════════════════════════════════
@@ -3065,13 +3117,12 @@ function renderMaterialList() {
 }
 
 // ══════════════════════════════════════════
-//  JOB COSTS (Owner-only — labor + material cost per work order).
-//  Nothing here is ever rendered on the Grass, Snow, or Work Orders pages.
+//  JOB COSTS (Owner-only — labor + material cost per work order, shown on
+//  the Owner > Work Orders tab). Never rendered on the Grass, Snow, or
+//  field Work Orders pages.
 // ══════════════════════════════════════════
-let jobCostFilter = 'open';
 let jobCostInvoicedFilter = 'all';
 let jobCostExpanded = new Set();
-let jobCostMaterialExpanded = new Set();
 
 function fmtMoney(n) {
   // Display only: adds thousands separators, e.g. 1250 -> $1,250.00
@@ -3110,21 +3161,12 @@ function woMaterialCharge(wo) {
   }, 0);
 }
 
-function setJobCostFilter(filter) {
-  jobCostFilter = filter;
-  ['open', 'completed', 'all'].forEach(f => {
-    const btn = document.getElementById('jobcosts-filter-' + f);
-    if (btn) btn.className = 'btn btn-sm ' + (f === filter ? 'btn-green' : 'btn-gray');
-  });
-  renderJobCosts();
-}
-
 function setJobCostInvoicedFilter(filter) {
   jobCostInvoicedFilter = filter;
   document.getElementById('jobcosts-inv-all').className = 'btn btn-sm ' + (filter === 'all' ? 'btn-green' : 'btn-gray');
   document.getElementById('jobcosts-inv-yes').className = 'btn btn-sm ' + (filter === 'invoiced' ? 'btn-green' : 'btn-gray');
   document.getElementById('jobcosts-inv-no').className = 'btn btn-sm ' + (filter === 'notinvoiced' ? 'btn-green' : 'btn-gray');
-  renderJobCosts();
+  renderOwnerWorkOrderList();
 }
 
 function toggleWOInvoiced(id) {
@@ -3132,13 +3174,13 @@ function toggleWOInvoiced(id) {
   if (!wo) return;
   wo.invoiced = !wo.invoiced;
   wo.invoicedDate = wo.invoiced ? todayStr() : null;
-  saveDB(); renderJobCosts();
+  saveDB(); renderOwnerWorkOrderList();
 }
 
 function clearJobCostDates() {
   document.getElementById('jobcosts-from').value = '';
   document.getElementById('jobcosts-to').value = '';
-  renderJobCosts();
+  renderOwnerWorkOrderList();
 }
 
 // Date used by the Job Costs date range: the work order's own date, or, when
@@ -3148,13 +3190,7 @@ function woJobCostDate(wo) { return wo.date || woLastEntryDate(wo); }
 function toggleJobCostDetails(id) {
   if (jobCostExpanded.has(id)) jobCostExpanded.delete(id);
   else jobCostExpanded.add(id);
-  renderJobCosts();
-}
-
-function toggleJobCostMaterialDetails(id) {
-  if (jobCostMaterialExpanded.has(id)) jobCostMaterialExpanded.delete(id);
-  else jobCostMaterialExpanded.add(id);
-  renderJobCosts();
+  renderOwnerWorkOrderList();
 }
 
 // Per-material line breakdown for the Job Costs "Details" toggle on materials.
@@ -3201,102 +3237,67 @@ function woSessionDetailRowsHTML(wo) {
   }).join('');
 }
 
-function renderJobCosts() {
+// One-line cost summary shown on each owner work order card, with a toggle
+// that opens the per-session hours and per-material pricing breakdown.
+function woCostStripHTML(wo) {
+  const laborHrs = woLaborHours(wo);
+  const laborCost = woLaborCost(wo);
+  const matCost = woMaterialCost(wo);
+  const matCharge = woMaterialCharge(wo);
+  const hasMaterials = (wo.materials || []).length > 0;
+  const expanded = jobCostExpanded.has(wo.id);
+  const cell = (label, value) => `<div style="min-width:90px;"><div style="font-size:.72rem;color:var(--gray);text-transform:uppercase;letter-spacing:.03em;">${label}</div><div>${value}</div></div>`;
+  const details = expanded ? `
+    <div style="margin-top:10px;overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead><tr style="color:var(--gray);text-align:left;">
+          <th style="padding:4px 10px;">Who</th><th style="padding:4px 10px;">Date</th><th style="padding:4px 10px;">Start</th><th style="padding:4px 10px;">End</th><th style="padding:4px 10px;text-align:right;">Hours</th>
+        </tr></thead>
+        <tbody>${woSessionDetailRowsHTML(wo)}</tbody>
+      </table>
+      ${hasMaterials ? `<table style="width:100%;border-collapse:collapse;font-size:.82rem;margin-top:10px;">
+        <thead><tr style="color:var(--gray);text-align:left;">
+          <th style="padding:4px 10px;">Material</th><th style="padding:4px 10px;">Qty</th><th style="padding:4px 10px;">Cost / Unit</th><th style="padding:4px 10px;">Cost Total</th><th style="padding:4px 10px;">Charge / Unit</th><th style="padding:4px 10px;text-align:right;">Charge Total</th>
+        </tr></thead>
+        <tbody>${woMaterialDetailRowsHTML(wo)}</tbody>
+      </table>` : ''}
+    </div>` : '';
+  return `<div style="background:#f8f8f8;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:.88rem;">
+    <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;">
+      ${cell('Labor', `${laborHrs.toFixed(2)} hrs · <strong>${fmtMoney(laborCost)}</strong>`)}
+      ${cell('Material Cost', hasMaterials ? fmtMoney(matCost) : '—')}
+      ${cell('Material Charge', hasMaterials ? `<strong>${fmtMoney(matCharge)}</strong>` : '—')}
+      ${cell('Total', `<strong style="font-size:1rem;">${fmtMoney(laborCost + matCharge)}</strong>`)}
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.82rem;">
+        <input type="checkbox" ${wo.invoiced ? 'checked' : ''} onchange="toggleWOInvoiced('${wo.id}')">
+        ${wo.invoiced ? `<span style="color:var(--green);font-weight:600;">Invoiced ${shortDate(wo.invoicedDate)}</span>` : '<span style="color:#888;">Not invoiced</span>'}
+      </label>
+      <button class="btn btn-gray btn-sm" style="padding:3px 8px;font-size:.72rem;min-height:0;min-width:0;margin-left:auto;" onclick="toggleJobCostDetails('${wo.id}')">${expanded ? '▲ Hide Cost Details' : '▼ Cost Details'}</button>
+    </div>
+    ${details}
+  </div>`;
+}
+
+// Totals for whatever the owner Work Orders filters are currently showing.
+function renderOwnerWOTotals(list, from, to) {
   const rateEl = document.getElementById('jobcosts-rate-display');
   if (rateEl) rateEl.textContent = fmtMoney(db.laborRate) + '/hr';
   const markupEl = document.getElementById('jobcosts-markup-display');
   if (markupEl) markupEl.textContent = (db.materialMarkup || 0) + '%';
-
-  const el = document.getElementById('jobcosts-content');
+  const el = document.getElementById('owner-wo-totals');
   if (!el) return;
-  let list = [...db.workOrders];
-  if (jobCostFilter === 'open') list = list.filter(w => w.status !== 'completed');
-  else if (jobCostFilter === 'completed') list = list.filter(w => w.status === 'completed');
-  if (jobCostInvoicedFilter === 'invoiced') list = list.filter(w => w.invoiced);
-  else if (jobCostInvoicedFilter === 'notinvoiced') list = list.filter(w => !w.invoiced);
-  // Date range: both blank shows everything. With a range set, work orders
-  // with no date at all are left out since we can't place them.
-  const fromEl = document.getElementById('jobcosts-from');
-  const toEl = document.getElementById('jobcosts-to');
-  let from = fromEl ? fromEl.value : '', to = toEl ? toEl.value : '';
-  if (from && to && from > to) [from, to] = [to, from];
-  if (from || to) {
-    list = list.filter(w => {
-      const d = woJobCostDate(w);
-      if (!d) return false;
-      return (!from || d >= from) && (!to || d <= to);
-    });
-  }
-  list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-  if (!list.length) {
-    el.innerHTML = `<div class="card" style="color:var(--gray);text-align:center;padding:30px;">No matching work orders.</div>`;
-    return;
-  }
-
-  let grandLabor = 0, grandMaterialCost = 0, grandMaterialCharge = 0;
-  const rows = list.map(wo => {
-    const laborHrs = woLaborHours(wo);
-    const laborCost = woLaborCost(wo);
-    const matCost = woMaterialCost(wo);
-    const matCharge = woMaterialCharge(wo);
-    grandLabor += laborCost; grandMaterialCost += matCost; grandMaterialCharge += matCharge;
-    const hasMaterials = (wo.materials || []).length > 0;
-    const invoicedCell = `<label style="display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:.78rem;">
-      <input type="checkbox" ${wo.invoiced ? 'checked' : ''} onchange="toggleWOInvoiced('${wo.id}')">
-      ${wo.invoiced ? `<span style="color:var(--green);font-weight:600;">${shortDate(wo.invoicedDate)}</span>` : '<span style="color:#aaa;">Not invoiced</span>'}
-    </label>`;
-    const expanded = jobCostExpanded.has(wo.id);
-    const matExpanded = jobCostMaterialExpanded.has(wo.id);
-    const detailRow = expanded ? `<tr>
-      <td colspan="7" style="background:#f8f8f8;padding:8px;">
-        <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
-          <thead><tr style="color:var(--gray);text-align:left;">
-            <th style="padding:4px 10px;">Who</th><th style="padding:4px 10px;">Date</th><th style="padding:4px 10px;">Start</th><th style="padding:4px 10px;">End</th><th style="padding:4px 10px;text-align:right;">Hours</th>
-          </tr></thead>
-          <tbody>${woSessionDetailRowsHTML(wo)}</tbody>
-        </table>
-      </td>
-    </tr>` : '';
-    const matDetailRow = matExpanded ? `<tr>
-      <td colspan="7" style="background:#f8f8f8;padding:8px;">
-        <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
-          <thead><tr style="color:var(--gray);text-align:left;">
-            <th style="padding:4px 10px;">Material</th><th style="padding:4px 10px;">Qty</th><th style="padding:4px 10px;">Cost / Unit</th><th style="padding:4px 10px;">Cost Total</th><th style="padding:4px 10px;">Charge / Unit</th><th style="padding:4px 10px;text-align:right;">Charge Total</th>
-          </tr></thead>
-          <tbody>${woMaterialDetailRowsHTML(wo)}</tbody>
-        </table>
-      </td>
-    </tr>` : '';
-    return `<tr>
-      <td><strong>${esc(wo.propertyName)}</strong><br><span style="font-size:.78rem;color:var(--gray);">${esc(wo.description)}</span></td>
-      <td style="text-align:center;">${wo.date ? shortDate(wo.date) : (woLastEntryDate(wo) ? `<span style="color:var(--gray);" title="No date set yet; showing the last day time was logged">${shortDate(woLastEntryDate(wo))}*</span>` : '—')}</td>
-      <td style="text-align:center;font-size:.85rem;">${laborHrs.toFixed(2)} hrs<br><strong>${fmtMoney(laborCost)}</strong><br>
-        <button class="btn btn-gray btn-sm" style="margin-top:4px;padding:3px 8px;font-size:.72rem;min-height:0;min-width:0;" onclick="toggleJobCostDetails('${wo.id}')">${expanded ? '▲ Hide' : '▼ Details'}</button>
-      </td>
-      <td style="text-align:center;font-size:.85rem;">${hasMaterials ? `${fmtMoney(matCost)}` : '—'}</td>
-      <td style="text-align:center;font-size:.85rem;">${hasMaterials ? `<strong>${fmtMoney(matCharge)}</strong><br>
-        <button class="btn btn-gray btn-sm" style="margin-top:4px;padding:3px 8px;font-size:.72rem;min-height:0;min-width:0;" onclick="toggleJobCostMaterialDetails('${wo.id}')">${matExpanded ? '▲ Hide' : '▼ Details'}</button>` : '—'}
-      </td>
-      <td style="text-align:center;font-weight:700;">${fmtMoney(laborCost + matCharge)}</td>
-      <td style="text-align:center;">${invoicedCell}</td>
-    </tr>${detailRow}${matDetailRow}`;
-  }).join('');
-
-  el.innerHTML = `<div class="card" style="overflow-x:auto;">
-    <div style="font-size:.8rem;color:var(--gray);margin-bottom:6px;">Showing ${list.length} work order${list.length === 1 ? '' : 's'}${from ? ` from ${shortDate(from)}` : ''}${to ? ` through ${shortDate(to)}` : ''}</div>
-    <table class="summary-table">
-      <thead><tr><th>Work Order</th><th>Date</th><th>Labor</th><th>Material Cost</th><th>Material Charge</th><th>Total</th><th>Invoiced</th></tr></thead>
-      <tbody>${rows}</tbody>
-      <tfoot><tr class="total-row">
-        <td colspan="2">TOTAL</td>
-        <td style="text-align:center;">${fmtMoney(grandLabor)}</td>
-        <td style="text-align:center;">${fmtMoney(grandMaterialCost)}</td>
-        <td style="text-align:center;">${fmtMoney(grandMaterialCharge)}</td>
-        <td style="text-align:center;">${fmtMoney(grandLabor + grandMaterialCharge)}</td>
-        <td></td>
-      </tr></tfoot>
-    </table>
+  if (!list.length) { el.innerHTML = ''; return; }
+  let labor = 0, matCost = 0, matCharge = 0, hrs = 0;
+  list.forEach(wo => { hrs += woLaborHours(wo); labor += woLaborCost(wo); matCost += woMaterialCost(wo); matCharge += woMaterialCharge(wo); });
+  const cell = (label, value) => `<div><div style="font-size:.72rem;color:var(--gray);text-transform:uppercase;letter-spacing:.03em;">${label}</div><div style="font-weight:700;">${value}</div></div>`;
+  el.innerHTML = `<div class="card">
+    <div style="font-size:.8rem;color:var(--gray);margin-bottom:8px;">Totals for ${list.length} work order${list.length === 1 ? '' : 's'} shown${from ? ` from ${shortDate(from)}` : ''}${to ? ` through ${shortDate(to)}` : ''}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px 24px;">
+      ${cell('Labor', `${hrs.toFixed(2)} hrs · ${fmtMoney(labor)}`)}
+      ${cell('Material Cost', fmtMoney(matCost))}
+      ${cell('Material Charge', fmtMoney(matCharge))}
+      ${cell('Total', fmtMoney(labor + matCharge))}
+    </div>
   </div>`;
 }
 
@@ -3380,7 +3381,7 @@ function saveMaterialMarkup() {
   db.materialMarkup = (!isNaN(val) && val >= 0) ? val : 0;
   saveDB();
   renderMaterialList();
-  renderJobCosts();
+  renderOwnerWorkOrderList();
 }
 
 function savePin() {
@@ -3439,7 +3440,6 @@ function rerenderAll() {
     const activeTab = document.querySelector('#view-owner [id^="owner-"]:not([style*="display: none"]):not([style*="display:none"])');
     if (activeTab?.id === 'owner-summary') renderSummary();
     if (activeTab?.id === 'owner-snowsummary') renderSnowSummary();
-    if (activeTab?.id === 'owner-jobcosts') renderJobCosts();
     if (activeTab?.id === 'owner-settings') renderSettings();
   }
 }
